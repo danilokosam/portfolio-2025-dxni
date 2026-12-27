@@ -1,4 +1,4 @@
-/* Read only by .aperture::before, so changing it does not restyle the section inside. */
+/* Read only by .lens::before, so changing it does not restyle the section inside. */
 @property --fill {
   syntax: '<number>';
   inherits: false;
@@ -73,8 +73,20 @@
     position: relative;
     pointer-events: none;
     overflow: clip;
+    container-type: inline-size;
   }
-  .running .aperture::before {
+  /* The visible window is a plain rounded box that moves over the section. A clip-path here needs
+     a separate mask layer, and phones dropped it for single frames, blanking the whole section. */
+  .running .lens {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: clip;
+  }
+  .running .surface {
+    width: 100cqw;
+  }
+  .running .lens::before {
     content: '';
     position: absolute;
     inset: 0;
@@ -174,7 +186,8 @@
     background:
       repeating-linear-gradient(90deg, transparent 0 6%, #6b84a8 6% 6.4%),
       repeating-linear-gradient(0deg, #19253f 0 23%, #6b84a8 23% 26%);
-    transform: perspective(170px) rotateX(31deg);
+    /* Flat, because a 3D child would turn the clip above into another mask layer. */
+    clip-path: polygon(3% 0, 97% 0, 100% 100%, 0 100%);
   }
   .edge {
     top: calc(108% + 2 * var(--rim) - 1px);
@@ -267,6 +280,7 @@
 }
 @media (prefers-reduced-motion: reduce), (scripting: none) {
   .aperture,
+  .lens,
   .surface {
     transform: none !important;
     opacity: 1 !important;

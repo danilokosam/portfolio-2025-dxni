@@ -5,6 +5,7 @@ const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]
   stage: chapter.querySelector<HTMLElement>('.stage')!,
   laser: chapter.querySelector<HTMLElement>('.laser'),
   aperture: chapter.querySelector<HTMLElement>('.aperture')!,
+  lens: chapter.querySelector<HTMLElement>('.lens')!,
   surface: chapter.querySelector<HTMLElement>('.surface')!,
   content: chapter.querySelector<HTMLElement>('.section')!,
   burn: chapter.querySelector<SVGElement>('.burn'),
@@ -27,7 +28,7 @@ function measure() {
     h = window.innerHeight;
   const bar = header.offsetHeight;
   return chapters.map((scene) => {
-    const { chapter, landing, content, aperture } = scene;
+    const { chapter, landing, content, aperture, surface } = scene;
     const distance = landing.offsetTop;
     const start = chapter.getBoundingClientRect().top + scrollY;
     const sectionWidth = content.offsetWidth;
@@ -47,7 +48,8 @@ function measure() {
       previewHeight,
       panelHeight: panel ? panel.offsetHeight + panel.offsetTop : 0,
       sectionTop: content.querySelector<HTMLElement>('h2')!.offsetTop,
-      height: aperture.offsetHeight,
+      // While a scene runs, the section is out of the flow and the aperture keeps its height.
+      height: Math.max(surface.offsetHeight, parseFloat(getComputedStyle(aperture).minHeight) || 0),
     };
   });
 }
@@ -65,13 +67,14 @@ function render(layout: Layout, t: number) {
     previewHeight,
     panelHeight,
   } = layout;
-  const { chapter, stage, laser, art, surface, aperture } = scene;
+  const { chapter, stage, laser, art, lens, surface, aperture } = scene;
   const id = chapter.dataset.scene;
   const end = t >= 0.96;
   chapter.classList.toggle('running', !end);
   stage.hidden = end;
   if (end) {
     aperture.style.cssText = '';
+    lens.style.cssText = '';
     surface.style.cssText = '';
     return;
   }
@@ -84,12 +87,18 @@ function render(layout: Layout, t: number) {
   // Inherited variables restyle every descendant. Keep them on the artwork, away from the content.
   const set = (name: string, value: number, target: HTMLElement | null = stage) =>
     target?.style.setProperty('--' + name, String(value));
+  let left = 0,
+    above = 0;
+  // Centre the window on x, y. The section moves the other way, so it stays put on screen.
   const clip = (width: number, height: number, radius: number) => {
-    const edges = [y - height / 2, w - x - width / 2, boxH - y - height / 2, x - width / 2]
-      .map(px)
-      .join(' ');
-    aperture.style.clipPath = 'inset(' + edges + ' round ' + px(radius) + ')';
+    left = x - width / 2;
+    above = y - height / 2;
+    lens.style.width = px(width);
+    lens.style.height = px(height);
+    lens.style.borderRadius = px(radius);
+    lens.style.transform = `translate(${px(left)},${px(above)})`;
   };
+  aperture.style.height = px(boxH);
   if (id === 'computer') {
     const arrive = ease(t, -0.42, 0.12);
     const power = ease(t, 0.11, 0.29);
@@ -154,7 +163,8 @@ function render(layout: Layout, t: number) {
     art.style.transform = `translate(${px(x)},${px(y)}) rotate(${-52 * (1 - tilt)}deg) scale(${radius / 96}) translate(-300px,-410px)`;
     // The flames glow and flicker on their own layer. Drop it when the zoom pushes them off screen.
     scene.burn!.style.display = y + (350 * radius) / 96 > h ? 'none' : '';
-    aperture.style.clipPath = zoom === 1 ? '' : `circle(${px(radius)} at ${px(x)} ${px(y)})`;
+    if (zoom === 1) clip(w, h, 0);
+    else clip(2 * radius, 2 * radius, radius);
     opacity = ease(t, 0.29, 0.43);
     set('inside', opacity);
     const contentHeight = panelHeight - sectionTop;
@@ -167,11 +177,11 @@ function render(layout: Layout, t: number) {
     scale = mix(fitted, 1, settle);
     top = mix(y - (sectionTop + contentHeight / 2) * fitted, 0, settle);
   }
-  surface.style.transform = `translate(${px(x - w / 2)},${px(top)}) scale(${scale})`;
+  surface.style.transform = `translate(${px(x - w / 2 - left)},${px(top - above)}) scale(${scale})`;
   aperture.style.opacity = String(opacity);
   // Fade the hardware first so its dark glass never shows through the light theme.
   stage.style.opacity = String(1 - ease(t, 0.84, 0.91));
-  set('fill', 1 - ease(t, 0.91, 0.96), aperture);
+  set('fill', 1 - ease(t, 0.91, 0.96), lens);
 }
 
 let previous: Layout[] = [];

@@ -83,7 +83,9 @@ function schedule() {
 }
 addEventListener('scroll', schedule, { passive: true });
 addEventListener('resize', schedule);
-new ResizeObserver(schedule).observe(document.body);
+const resized = new ResizeObserver(schedule);
+resized.observe(document.body);
+document.querySelectorAll('.surface').forEach((surface) => resized.observe(surface));
 reduced.addEventListener('change', schedule);
 refresh();
 // A deep link should open at its destination before smooth in-page navigation starts.

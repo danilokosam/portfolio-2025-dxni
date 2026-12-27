@@ -29,8 +29,10 @@ const id = { computer: 'projects', robot: 'about', rocket: 'contact' }[kind];
       {kind === 'rocket' && <Rocket />}
     </div>
     <div class="aperture">
-      <div class="surface">
-        <slot />
+      <div class="lens">
+        <div class="surface">
+          <slot />
+        </div>
       </div>
     </div>
     {kind === 'robot' && (

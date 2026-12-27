@@ -111,11 +111,15 @@ test('scrolling opens the three full-screen scenes and rewinds them', async ({ p
     expect(Math.abs(rect!.y)).toBeLessThan(1);
     const preview = chapter.locator('.aperture');
     await expect(preview).toHaveCSS('opacity', '1');
-    await expect(preview).toHaveCSS('clip-path', i === 2 ? /circle/ : /inset/);
+    // A clip-path would add a mask layer that phones drop, making the section blink.
+    await expect(preview).toHaveCSS('clip-path', 'none');
+    const lens = chapter.locator('.lens');
+    await expect(lens).toHaveCSS('clip-path', 'none');
+    await expect(lens).toHaveCSS('overflow-y', 'clip');
     if (i === 1) await expect(chapter.locator('.laser')).toHaveCSS('opacity', '1');
     await seek(1);
     await expect(stage).toBeHidden();
-    await expect(preview).toHaveCSS('clip-path', 'none');
+    await expect(lens).toHaveCSS('overflow-y', 'visible');
     await expect(preview).toHaveCSS('pointer-events', 'auto');
     await expect(chapter.locator('.laser')).toBeHidden();
     await seek(t);
