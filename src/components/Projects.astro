@@ -1,0 +1,180 @@
+---
+import { projects } from '../projects';
+import Icon from './Icon.astro';
+---
+
+<section class="projects wrap section">
+  <noscript>
+    <style>
+      .filters,
+      .more,
+      .details,
+      .preview > img {
+        display: none !important;
+      }
+    </style>
+  </noscript>
+  <div class="section-top">
+    <h2>
+      Featured <em>projects</em>
+    </h2>
+    <div class="filters" role="group" aria-label="Filter projects">
+      {['All', 'Websites', 'Apps', '3D & games'].map((type, i) => (
+        <button type="button" aria-pressed={i === 0} data-filter={type}>
+          {type}
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="grid">
+    {projects.map((p) => (
+      <article class="card panel" data-type={p.type}>
+        <div class="preview">
+          <noscript>
+            <img
+              src={`/projects/${p.id}.webp`}
+              width="960"
+              height="540"
+              loading="lazy"
+              alt={`${p.name} preview`}
+            />
+          </noscript>
+          <img
+            data-src={`/projects/${p.id}.webp`}
+            alt={`${p.name} preview`}
+            width="960"
+            height="540"
+          />
+        </div>
+        <div class="copy">
+          <h3>{p.name}</h3>
+          <p>{p.summary}</p>
+          <ul class="tags">
+            {p.stack.slice(0, 3).map((tech) => (
+              <li>{tech}</li>
+            ))}
+          </ul>
+          <button
+            class="details"
+            aria-label={`View ${p.name} project`}
+            aria-haspopup="dialog"
+            aria-controls={p.id}
+          >
+            View project <Icon name="arrow" size={18} />
+          </button>
+        </div>
+        <noscript>
+          <details>
+            <summary>Architecture</summary>
+            <p>{p.architecture}</p>
+            <p>{p.detail}</p>
+          </details>
+        </noscript>
+        <dialog id={p.id} aria-labelledby={`title-${p.id}`}>
+          <form method="dialog">
+            <button class="round" aria-label="Close project" autofocus>
+              <Icon name="close" />
+            </button>
+          </form>
+          <div class="dialog-body">
+            <h3 id={`title-${p.id}`}>{p.name}</h3>
+            <p>{p.summary}</p>
+            <img
+              loading="lazy"
+              data-src={`/projects/${p.id}.webp`}
+              width="960"
+              height="540"
+              alt={`${p.name} preview`}
+            />
+            <h4>Architecture</h4>
+            <p>{p.architecture}</p>
+            <h4>Implementation</h4>
+            <p>{p.detail}</p>
+            <ul class="tags">
+              {p.stack.map((tech) => (
+                <li>{tech}</li>
+              ))}
+            </ul>
+            <div class="actions">
+              {p.site && (
+                <a href={p.site} class="btn primary" target="_blank" rel="noopener noreferrer">
+                  Visit site <Icon name="launch" size={17} />
+                </a>
+              )}
+              {p.repo && (
+                <a
+                  href={'https://github.com/danilokosam/' + p.repo}
+                  class="btn"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Icon name="github" size={18} /> GitHub
+                </a>
+              )}
+            </div>
+          </div>
+        </dialog>
+      </article>
+    ))}
+  </div>
+  <button class="btn more">
+    Show all {projects.length} projects <Icon name="down" size={18} />
+  </button>
+</section>
+<script>
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('.card'));
+  // Native lazy loading may fetch several rows before the first scroll.
+  const previews = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        const image = target as HTMLImageElement;
+        image.src = image.dataset.src!;
+        previews.unobserve(image);
+      }
+    },
+    { rootMargin: '180px 0px' },
+  );
+  // Start the first row on the first scroll, even while the laptop display is clipped.
+  // Other rows wait for the viewport. Avoid a second delay from native lazy loading.
+  function prepareGallery() {
+    const grid = document.querySelector<HTMLElement>('.grid')!;
+    const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+    const approaching = document.querySelector('#projects')!.getBoundingClientRect().top >= -1;
+    const images = grid.querySelectorAll<HTMLImageElement>('.preview > img');
+    images.forEach((image, i) => {
+      if (approaching && i < columns) image.src = image.dataset.src!;
+      else previews.observe(image);
+    });
+  }
+  if (scrollY > 0) prepareGallery();
+  else addEventListener('scroll', prepareGallery, { once: true, passive: true });
+  const filters = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const more = document.querySelector<HTMLButtonElement>('.more')!;
+  function display(type = 'All', expanded = false) {
+    cards.forEach(
+      (card, i) =>
+        (card.hidden = type === 'All' ? !expanded && i >= 6 : card.dataset.type !== type),
+    );
+    more.hidden = type !== 'All' || expanded;
+    filters.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.filter === type)));
+  }
+  display();
+  for (const filter of filters) filter.onclick = () => display(filter.dataset.filter);
+  more.onclick = () => {
+    display('All', true);
+    cards[6].querySelector('button')!.focus({ preventScroll: true });
+  };
+  for (const card of cards) {
+    const dialog = card.querySelector('dialog')!;
+    card.querySelector('button')!.onclick = () => {
+      const img = dialog.querySelector('img')!;
+      img.src = img.dataset.src!;
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    };
+    dialog.onclick = (e) => {
+      if (e.target === dialog) dialog.close();
+    };
+  }
+</script>

@@ -1,0 +1,58 @@
+---
+const drops = [
+  [3, 19, 17],
+  [16, 8, 7],
+  [37, 18, 12],
+  [51, 72, 16],
+  [57, 8, 9],
+  [64, 27, 15],
+  [86, 18, 8],
+  [96, 39, 19],
+  [91, 78, 13],
+  [71, 90, 9],
+  [40, 93, 6],
+  [24, 80, 11],
+  [6, 64, 7],
+  [8, 89, 23],
+  [50, 41, 7],
+  [79, 67, 5],
+  [97, 93, 8],
+];
+---
+
+<div class="water" aria-hidden="true">
+  {drops.map(([x, y, d], i) => (
+    <i
+      style={`left:${x}%;top:${y}%;width:${d}px;animation-delay:-${i * 1.79}s;animation-duration:${9 + (i % 5)}s`}
+    ></i>
+  ))}
+</div>
+<svg class="waves" viewBox="0 0 1440 380" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="tide">
+      <stop stop-color="#4295ff" />
+      <stop offset=".35" stop-color="#2667f6" stop-opacity=".48" />
+      <stop offset=".6" stop-color="#2abdf9" />
+      <stop offset=".82" stop-color="#3484ff" />
+      <stop offset="1" stop-color="#36c8ff" />
+    </linearGradient>
+    <path id="wave" d="M-50 105C155 110 229 372 643 222S1114 366 1490 57" />
+    <path id="foam" d="M-50 196C310 355 360 109 750 235S1240 124 1490 174" />
+  </defs>
+  <g fill="none" stroke="url(#tide)" stroke-width=".85">
+    {Array.from({ length: 25 }, (_, i) => (
+      <use
+        href="#wave"
+        transform={`translate(0 ${i * 9.3}) scale(1 ${1 - i * 0.031})`}
+        opacity={0.47 - i * 0.015}
+      />
+    ))}
+    {Array.from({ length: 16 }, (_, i) => (
+      <use
+        href="#foam"
+        transform={`translate(0 ${i * 9}) scale(1 ${1 - i * 0.035})`}
+        opacity={0.28 - i * 0.015}
+      />
+    ))}
+  </g>
+</svg>

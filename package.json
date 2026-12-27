@@ -1,35 +1,31 @@
 {
   "name": "portfolio-2025-dxni",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "lint": "eslint .",
-    "preview": "vite preview",
-    "format": "prettier --write ."
+    "dev": "astro dev",
+    "build": "astro build",
+    "lint": "astro check",
+    "preview": "astro preview",
+    "format": "prettier --write src",
+    "test": "playwright test",
+    "portrait": "node scripts/render-portrait.mjs",
+    "share": "npm run build && node scripts/render-share.mjs",
+    "test:webkit": "playwright test --config playwright.webkit.config.ts"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
-    "@fontsource-variable/quicksand": "^5.2.6",
-    "@tailwindcss/vite": "^4.0.17",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-toastify": "^11.0.5",
-    "tailwindcss": "^4.0.17"
+    "@fontsource-variable/onest": "5.1.0",
+    "astro": "7.5.3",
+    "three": "0.188.0"
   },
   "devDependencies": {
-    "@eslint/js": "^9.21.0",
-    "@types/react": "^19.0.10",
-    "@types/react-dom": "^19.0.4",
-    "@vitejs/plugin-react-swc": "^3.8.0",
-    "eslint": "^9.21.0",
-    "eslint-plugin-react-hooks": "^5.1.0",
-    "eslint-plugin-react-refresh": "^0.4.19",
-    "globals": "^15.15.0",
+    "@astrojs/check": "0.9.12",
+    "@playwright/test": "^1.65.2",
+    "@types/three": "0.187.0",
     "prettier": "^3.8.1",
-    "prettier-plugin-tailwindcss": "^0.7.2",
-    "vite": "^6.2.0"
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "5.9.3"
   }
 }

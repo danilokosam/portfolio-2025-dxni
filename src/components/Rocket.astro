@@ -1,0 +1,93 @@
+<svg class="ship" viewBox="0 0 600 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="hull">
+      <stop stop-color="#3871cb" />
+      <stop offset=".14" stop-color="#90c2ff" />
+      <stop offset=".34" stop-color="#f6fdff" />
+      <stop offset=".51" stop-color="#deedff" />
+      <stop offset=".82" stop-color="#84b4e2" />
+      <stop offset="1" stop-color="#235196" />
+    </linearGradient>
+    <linearGradient id="wing" x2=".6" y2=".86">
+      <stop stop-color="#9dfaff" />
+      <stop offset=".26" stop-color="#4796ff" />
+      <stop offset=".6" stop-color="#1854d3" />
+      <stop offset="1" stop-color="#0c245a" />
+    </linearGradient>
+    <linearGradient id="fire" x2="0" y2="1">
+      <stop stop-color="#fff" />
+      <stop offset=".32" stop-color="#45f1ff" />
+      <stop offset=".65" stop-color="#2983ff" />
+      <stop offset="1" stop-color="#3387ff" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="chrome" x2=".4" y2="1">
+      <stop stop-color="#a7faff" />
+      <stop offset=".37" stop-color="#3064bc" />
+      <stop offset=".67" stop-color="#102a66" />
+      <stop offset="1" stop-color="#6fbaff" />
+    </linearGradient>
+    <g id="fin">
+      <path
+        d="M168 449Q30 549 47 788Q132 714 223 721Z"
+        fill="url(#wing)"
+        stroke="#74caff"
+        stroke-width="4"
+      />
+      <path d="M60 752L150 561L164 586L147 683Z" fill="#284c95" />
+      <path d="M57 739Q100 585 147 563" fill="none" stroke="#75f3ff" stroke-width="5" />
+    </g>
+  </defs>
+  <g class="burn">
+    <path d="M204 760Q197 901 300 1010Q412 885 396 760Z" fill="url(#fire)" />
+    <path d="M240 760Q249 867 300 931Q344 856 360 760Z" fill="url(#fire)" />
+    <path d="M267 759L300 861L333 759Z" fill="#fff" />
+  </g>
+  <use href="#fin" />
+  <use href="#fin" transform="translate(600 0) scale(-1 1)" />
+  <path
+    d="M211 682H389L414 763Q300 797 186 763Z"
+    fill="url(#chrome)"
+    stroke="#7abaff"
+    stroke-width="4"
+  />
+  <path d="M190 752Q300 785 410 752" stroke="#8affff" fill="none" stroke-width="8" />
+  <path
+    d="M300 24C134 152 81 452 194 700Q300 743 406 700C519 452 466 152 300 24Z"
+    fill="url(#hull)"
+    stroke="#ceefff"
+    stroke-width="4"
+  />
+  <path
+    d="M300 24Q232 75 185 194Q300 148 415 194Q368 75 300 24Z"
+    fill="url(#wing)"
+    stroke="#85dfff"
+    stroke-width="3"
+  />
+  <path
+    d="M196 207Q300 172 404 207M184 628Q300 663 416 628"
+    fill="none"
+    stroke="#537cac"
+    stroke-width="4"
+  />
+  <path d="M174 646Q300 685 426 646L406 700Q300 743 194 700Z" fill="url(#wing)" />
+  <path
+    d="M290 579L264 599L290 619M310 579L336 599L310 619"
+    fill="none"
+    stroke="#3163ba"
+    stroke-width="9"
+    stroke-linecap="round"
+  />
+  <circle cx="300" cy="410" r="131" fill="#122d66" stroke="#d7f0ff" stroke-width="6" />
+  <circle cx="300" cy="410" r="125" fill="url(#chrome)" />
+  {Array.from({ length: 12 }, (_, i) => (
+    <circle cx="300" cy="296" r="4" fill="#d3f5ff" transform={`rotate(${i * 30} 300 410)`} />
+  ))}
+  <circle cx="300" cy="410" r="99" fill="#071325" stroke="#6ffbff" stroke-width="5" />
+  <path
+    d="M228 391Q240 352 276 341"
+    fill="none"
+    stroke="#b2edff"
+    stroke-linecap="round"
+    stroke-width="8"
+  />
+</svg>

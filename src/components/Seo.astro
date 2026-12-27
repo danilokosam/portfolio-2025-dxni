@@ -1,0 +1,88 @@
+---
+import { projects } from '../projects';
+
+const title = 'Daniel | Full-Stack Developer in Madrid';
+const description =
+  'Explore my web apps, browser games and interactive 3D worlds. See how I built each project with Astro, TypeScript, React and Three.js.';
+const site = new URL('/', Astro.site).href;
+const image = new URL('/daniel-portfolio.jpg', site).href;
+const imageAlt =
+  'Daniel’s 3D avatar holding a phone above the words “Hi, I’m Daniel” and “Full-Stack Developer”.';
+const person = {
+  '@type': 'Person',
+  '@id': site + '#daniel',
+  name: 'Daniel',
+  alternateName: 'danilokosam',
+  url: site,
+  image: new URL('/daniel.webp', site).href,
+  jobTitle: 'Full-Stack Developer',
+  homeLocation: { '@type': 'City', name: 'Madrid' },
+  worksFor: { '@type': 'Organization', name: 'Infortécnica' },
+  sameAs: [
+    'https://github.com/danilokosam',
+    'https://www.linkedin.com/in/alejandro-vargas-371394263/',
+  ],
+};
+const structured = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    person,
+    {
+      '@type': 'WebSite',
+      '@id': site + '#website',
+      url: site,
+      name: 'Daniel’s Portfolio',
+      inLanguage: 'en',
+      author: { '@id': person['@id'] },
+    },
+    {
+      '@type': 'ProfilePage',
+      '@id': site + '#profile',
+      url: site,
+      name: title,
+      description,
+      isPartOf: { '@id': site + '#website' },
+      mainEntity: { '@id': person['@id'] },
+      inLanguage: 'en',
+      image,
+      hasPart: projects.map((p) => ({
+        '@type': 'CreativeWork',
+        name: p.name,
+        description: p.summary,
+        author: { '@id': person['@id'] },
+        image: new URL('/projects/' + p.id + '.webp', site).href,
+        url: p.site,
+        keywords: p.stack,
+      })),
+    },
+  ],
+};
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="author" content="Daniel" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<link rel="canonical" href={site} />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="en_US" />
+<meta property="og:site_name" content="Daniel’s Portfolio" />
+<meta property="og:url" content={site} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:image" content={image} />
+<meta property="og:image:secure_url" content={image} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={imageAlt} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={image} />
+<meta name="twitter:image:alt" content={imageAlt} />
+<script
+  type="application/ld+json"
+  is:inline
+  set:html={JSON.stringify(structured).replace(/</g, '\\u003c')}
+/>

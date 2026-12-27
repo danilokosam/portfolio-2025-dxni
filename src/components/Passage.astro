@@ -1,0 +1,43 @@
+---
+import Robot from './Robot.astro';
+import Rocket from './Rocket.astro';
+import '../scenes.css';
+
+interface Props {
+  kind: 'computer' | 'robot' | 'rocket';
+}
+const { kind } = Astro.props;
+const id = { computer: 'projects', robot: 'about', rocket: 'contact' }[kind];
+---
+
+<div class={'chapter ' + kind} data-scene={kind}>
+  <div class="landing" id={id} aria-hidden="true"></div>
+  <div class="pin">
+    <div class="stage" aria-hidden="true">
+      <div class="sky"></div>
+      {kind === 'computer' && (
+        <div class="laptop">
+          <div class="lid">
+            <i></i>
+            <div class="display"></div>
+          </div>
+          <div class="keyboard"></div>
+          <div class="edge"></div>
+        </div>
+      )}
+      {kind === 'robot' && <Robot />}
+      {kind === 'rocket' && <Rocket />}
+    </div>
+    <div class="aperture">
+      <div class="surface">
+        <slot />
+      </div>
+    </div>
+    {kind === 'robot' && (
+      <div class="laser" aria-hidden="true">
+        <i></i>
+        <i></i>
+      </div>
+    )}
+  </div>
+</div>

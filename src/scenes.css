@@ -1,0 +1,251 @@
+.chapter {
+  position: relative;
+  overflow-anchor: none;
+  --travel: 0px;
+}
+.landing {
+  position: absolute;
+  top: var(--travel);
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.stage,
+.laser {
+  display: none;
+}
+.surface {
+  position: relative;
+  padding-top: calc(var(--bar-height) + 14px);
+  transform-origin: 50% 0;
+}
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .chapter {
+    --travel: 155svh;
+  }
+  .chapter::after {
+    content: '';
+    display: block;
+    height: var(--travel);
+  }
+  .chapter .pin {
+    position: sticky;
+    top: 0;
+    isolation: isolate;
+  }
+  .stage,
+  .laser {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    height: 100dvh;
+    overflow: clip;
+    pointer-events: none;
+  }
+  .sky {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at center, #2479ff36 0%, var(--glow) 34%, transparent 71%);
+    mask-image: linear-gradient(transparent, black 16%, black 85%, transparent);
+  }
+  .sky::before,
+  .sky::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.5;
+    background:
+      radial-gradient(circle at 20px 70px, var(--accent) 0.7px, transparent 1.5px) 0 0 / 171px 193px,
+      radial-gradient(circle at 12px 30px, var(--accent) 1px, transparent 2px) 0 0 / 341px 247px;
+  }
+  .sky::after {
+    transform: rotate(32deg) scale(1.45);
+    opacity: 0.28;
+  }
+  .running .aperture {
+    position: relative;
+    pointer-events: none;
+    overflow: clip;
+  }
+  .running .aperture::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 75% 65% at 15% 28%, var(--glow), transparent), var(--bg);
+    opacity: var(--fill, 1);
+  }
+
+  .aperture {
+    min-height: 100svh;
+  }
+
+  .stage .laptop {
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    --rim: clamp(10px, 1.35vmin, 22px);
+  }
+  .lid {
+    position: absolute;
+    inset: calc(-1 * var(--rim)) calc(-1 * var(--rim)) calc(-2 * var(--rim));
+    border-radius: calc(1.8 * var(--rim)) calc(1.8 * var(--rim)) 5px 5px;
+    background: linear-gradient(115deg, #384567, #080d19 27%, #0d162a 85%, #213358);
+    box-shadow:
+      0 0 0 2px #c5dafa,
+      0 0 0 4px #5172aa,
+      0 0 115px #1280ff54,
+      0 35px 70px #0005;
+    transform: perspective(1200px) rotateX(calc((1 - var(--open)) * -38deg));
+    transform-origin: bottom;
+  }
+  .lid i {
+    position: absolute;
+    top: calc(var(--rim) * 0.27);
+    width: 5px;
+    height: 5px;
+    left: 50%;
+    border-radius: 50%;
+    background: #172338;
+    box-shadow: inset 0 1px 2px #ffffff42;
+  }
+  .display {
+    position: absolute;
+    inset: var(--rim) var(--rim) calc(2 * var(--rim));
+    border-radius: 10px;
+    background: linear-gradient(154deg, #13213a, #080d18 35%, #040914 35.1%, #040712);
+    overflow: hidden;
+  }
+  .display::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 3px;
+    background: #e8ffff;
+    box-shadow:
+      0 0 23px 10px #43deff,
+      0 0 110px 14px #009dff;
+    opacity: var(--boot);
+    transform: scaleX(var(--power));
+  }
+  .lid::after {
+    content: '';
+    position: absolute;
+    bottom: calc(var(--rim) * 0.7);
+    left: 48%;
+    width: 4%;
+    height: 4px;
+    background: #6cfdff;
+    box-shadow: 0 0 12px #3cd5ff;
+    opacity: var(--power);
+    border-radius: 3px;
+  }
+  .keyboard,
+  .edge {
+    position: absolute;
+    top: calc(100% + 2 * var(--rim));
+    height: 8%;
+    width: 120%;
+    left: -10%;
+    background: linear-gradient(95deg, #708bb1, #ebf6ff 18%, #7394c5 45%, #bedcff 70%, #6384a6);
+    clip-path: polygon(7.5% 0, 92.5% 0, 100% 100%, 0 100%);
+  }
+  .keyboard::before {
+    content: '';
+    position: absolute;
+    inset: 6% 14% 35%;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 6%, #6b84a8 6% 6.4%),
+      repeating-linear-gradient(0deg, #19253f 0 23%, #6b84a8 23% 26%);
+    transform: perspective(170px) rotateX(31deg);
+  }
+  .edge {
+    top: calc(108% + 2 * var(--rim) - 1px);
+    height: 3%;
+    clip-path: none;
+    border-radius: 0 0 4% 4% / 0 0 100% 100%;
+    box-shadow:
+      0 15px 25px #0007,
+      inset 0 -7px 10px #1f406e85;
+  }
+  .edge::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 42%;
+    width: 16%;
+    height: 48%;
+    border-radius: 0 0 10px 10px;
+    background: #345178;
+  }
+  .bot,
+  .ship {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
+    overflow: visible;
+  }
+  .bot {
+    width: 840px;
+    height: 760px;
+  }
+  .head {
+    transform-origin: 420px 265px;
+    transform: rotate(calc((1 - var(--aim)) * -8deg));
+  }
+  .eyes {
+    transform-origin: 420px 265px;
+    transform: scaleY(calc(1 - var(--aim) * 0.48));
+    filter: drop-shadow(0 0 13px #18e8ff);
+  }
+  .chapter:not(.running) .laser {
+    display: none;
+  }
+  .laser {
+    display: block;
+    top: var(--eye-line);
+    width: 100%;
+    height: 0;
+    overflow: visible;
+    opacity: var(--flash, 0);
+  }
+  .laser i {
+    position: absolute;
+    width: 100%;
+    height: 4px;
+    top: -2px;
+    background: #efffff;
+    box-shadow:
+      0 0 4px 2px #88fdff,
+      0 0 18px 6px #00cdff,
+      0 0 55px 9px #047aff;
+    transform: translateY(calc(-1px * var(--sweep))) scaleX(var(--beam));
+  }
+  .laser i + i {
+    transform: translateY(calc(1px * var(--sweep))) scaleX(var(--beam));
+  }
+  .ship {
+    width: 600px;
+    height: 1000px;
+  }
+  .burn {
+    filter: drop-shadow(0 0 22px #00c3ff);
+    transform-origin: 300px 760px;
+    animation: thrust 0.21s ease-in-out infinite alternate;
+    animation-play-state: var(--burn-state, paused);
+  }
+  @keyframes thrust {
+    to {
+      transform: scale(0.94, 1.12);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .aperture,
+  .surface {
+    transform: none !important;
+    opacity: 1 !important;
+    clip-path: none !important;
+  }
+}
