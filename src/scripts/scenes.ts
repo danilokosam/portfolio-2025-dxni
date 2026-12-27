@@ -7,6 +7,7 @@ const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]
   aperture: chapter.querySelector<HTMLElement>('.aperture')!,
   surface: chapter.querySelector<HTMLElement>('.surface')!,
   content: chapter.querySelector<HTMLElement>('.section')!,
+  burn: chapter.querySelector<SVGElement>('.burn'),
   art: chapter.querySelector<HTMLElement | SVGElement>('.laptop,.bot,.ship')!,
   last: '',
 }));
@@ -151,8 +152,11 @@ function render(layout: Layout, t: number) {
       zoom,
     );
     art.style.transform = `translate(${px(x)},${px(y)}) rotate(${-52 * (1 - tilt)}deg) scale(${radius / 96}) translate(-300px,-410px)`;
-    aperture.style.clipPath = `circle(${px(radius)} at ${px(x)} ${px(y)})`;
+    // The flames glow and flicker on their own layer. Drop it when the zoom pushes them off screen.
+    scene.burn!.style.display = y + (350 * radius) / 96 > h ? 'none' : '';
+    aperture.style.clipPath = zoom === 1 ? '' : `circle(${px(radius)} at ${px(x)} ${px(y)})`;
     opacity = ease(t, 0.29, 0.43);
+    set('inside', opacity);
     const contentHeight = panelHeight - sectionTop;
     const fitted = Math.min(
       1,

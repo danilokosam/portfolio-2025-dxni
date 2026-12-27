@@ -216,3 +216,25 @@ test('preparing the scenes leaves no trace on the page', async ({ page }) => {
   await expect.poll(styles).toEqual(['', '', '']);
   expect(errors).toEqual([]);
 });
+
+test('phones do not repaint the section or hidden artwork during a zoom', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const rocket = page.locator('.rocket');
+  const seek = (t: number) =>
+    rocket.evaluate((el, t) => {
+      const travel = el.querySelector<HTMLElement>('.landing')!.offsetTop;
+      scrollTo({ top: (el as HTMLElement).offsetTop + travel * t, behavior: 'instant' });
+    }, t);
+  await seek(0.4);
+  await expect(rocket.locator('.burn')).toBeVisible();
+  await seek(0.75);
+  await expect(rocket.locator('.surface')).toHaveCSS('will-change', 'transform');
+  await expect(rocket.locator('#message')).toHaveCSS('backdrop-filter', 'none');
+  await expect(rocket.locator('.burn')).toBeHidden();
+  // Nothing foreign may show if a frame arrives without the section.
+  await expect(rocket.locator('.glare')).toHaveCSS('opacity', '0');
+  await seek(0.4);
+  await expect(rocket.locator('.burn')).toBeVisible();
+});

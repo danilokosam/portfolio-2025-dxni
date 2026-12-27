@@ -87,6 +87,16 @@
     min-height: 100svh;
   }
 
+  /* Paint each section once at full size and let the compositor scale it. Repainting it at every
+     step of the zoom left phones without tiles in time, and the section blinked. */
+  .surface {
+    will-change: transform;
+  }
+  /* The backdrop is a flat colour until the scene ends, so blurring it only costs memory. */
+  .running .surface :is(.panel, .btn) {
+    backdrop-filter: none;
+  }
+
   .stage .laptop {
     position: absolute;
     left: 50%;
@@ -235,6 +245,13 @@
   .ship {
     width: 600px;
     height: 1000px;
+  }
+  /* The empty glass turns into the page colour once the section is showing inside it. */
+  .cabin {
+    fill: color-mix(in srgb, var(--bg) calc(var(--inside, 0) * 100%), #071325);
+  }
+  .glare {
+    opacity: calc(1 - var(--inside, 0));
   }
   .burn {
     filter: drop-shadow(0 0 22px #00c3ff);
