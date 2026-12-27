@@ -656,6 +656,24 @@ dialog {
   position: absolute;
   inset: 0;
 }
+/* Above the .details overlay that makes the rest of the card open the project. */
+.card-links {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  margin-top: 18px;
+}
+.card-links .btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 9px 12px;
+  gap: 8px;
+  font-size: 0.89rem;
+  border-radius: 11px;
+  backdrop-filter: none;
+}
 .card:focus-within {
   outline: 2px solid var(--accent);
 }

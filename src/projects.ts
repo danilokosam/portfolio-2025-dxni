@@ -21,6 +21,7 @@ export const projects: Project[] = [
       'Astro builds the chapter text and competition history. Each chapter defines a camera path through a Three.js scene, so the same town, musicians and parade ground can be seen from several angles.',
     detail:
       'I synthesize each instrumental section once in an offline audio context and keep the loops in memory. Visitors can mix the sections while the camera moves, without making the animation loop schedule every note.',
+    repo: 'bandas-musicales-samaniego',
     site: 'https://bandas-samaniego.pages.dev/',
   },
   {
@@ -34,6 +35,7 @@ export const projects: Project[] = [
       'Astro validates Markdown collections at build time. Route templates preserve existing WordPress URLs, and a post-build check compares the generated paths with the original site.',
     detail:
       'One configuration describes the server rack for both the illustration and the Three.js model. Capable devices load the interactive version. GSAP handles section entrances and Lenis smooths scrolling.',
+    site: 'https://infortecnica-web.pages.dev/',
   },
   {
     id: 'vet',
@@ -46,6 +48,8 @@ export const projects: Project[] = [
       'Astro generates a static page from clinic data. Reusable components share the contact details, so the appointment and emergency actions stay in sync.',
     detail:
       'Zod validates appointment details before the site creates a WhatsApp message. GSAP and ScrollTrigger load later for the animated sections. Vitest checks logic and Playwright exercises the page in a browser.',
+    repo: 'veterinary-landing',
+    site: 'https://veterinary-landing-xi.vercel.app/',
   },
   {
     id: 'carnaval',
@@ -71,6 +75,8 @@ export const projects: Project[] = [
       'A modular monolith runs in one Next.js application. Each business module uses hexagonal architecture. Domain rules live in plain TypeScript, use cases define the interfaces they need, and adapters connect those interfaces to external services.',
     detail:
       'Server Actions pass requests to the modules. Drizzle handles PostgreSQL persistence, Supabase manages sign-in and storage, and a PDF adapter produces delivery documents. Pricing rules can be tested independently of the UI.',
+    repo: 'B2B-vdani',
+    site: 'https://b2b-vdani.vercel.app/',
   },
   {
     id: 'medianoche',

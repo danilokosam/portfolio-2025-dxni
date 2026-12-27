@@ -238,3 +238,23 @@ test('phones do not repaint the section or hidden artwork during a zoom', async 
   await seek(0.4);
   await expect(rocket.locator('.burn')).toBeVisible();
 });
+
+test('project cards link to the live site and repository without opening the dialog', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const card = page.locator('.card').filter({ has: page.locator('#bandas') });
+  const site = card.getByRole('link', { name: 'Live site: Samaniego Suena' });
+  const repo = card.getByRole('link', { name: 'GitHub: Samaniego Suena' });
+  await expect(site).toHaveAttribute('href', 'https://bandas-samaniego.pages.dev/');
+  await expect(repo).toHaveAttribute('href', /github\.com\/danilokosam\/bandas-musicales/);
+  await page.context().route('https://github.com/**', (r) => r.fulfill({ body: 'repo' }));
+  const popup = page.waitForEvent('popup');
+  await repo.click();
+  await expect(await popup).toHaveURL(/bandas-musicales-samaniego/);
+  await expect(page.getByRole('dialog')).toBeHidden();
+  // Every project is online, but private repositories have no button: visitors would get a 404.
+  await expect(page.locator('.card-links a[aria-label^="Live site"]')).toHaveCount(8);
+  await expect(page.locator('.card-links a[aria-label^="GitHub"]')).toHaveCount(5);
+});
