@@ -73,7 +73,6 @@
     position: relative;
     pointer-events: none;
     overflow: clip;
-    container-type: inline-size;
   }
   /* The visible window is a plain rounded box that moves over the section. A clip-path here needs
      a separate mask layer, and phones dropped it for single frames, blanking the whole section. */
@@ -84,7 +83,7 @@
     overflow: clip;
   }
   .running .surface {
-    width: 100cqw;
+    width: 100vw;
   }
   .running .lens::before {
     content: '';

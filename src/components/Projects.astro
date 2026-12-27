@@ -1,6 +1,15 @@
 ---
 import { projects } from '../projects';
+import { ui, type Lang } from '../i18n';
 import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const list = projects.map((p) => (lang === 'es' ? { ...p, ...p.es } : p));
+const filters = ['All', 'Websites', 'Apps', '3D & games'] as const;
 ---
 
 <section class="projects wrap section">
@@ -15,19 +24,17 @@ import Icon from './Icon.astro';
     </style>
   </noscript>
   <div class="section-top">
-    <h2>
-      Featured <em>projects</em>
-    </h2>
-    <div class="filters" role="group" aria-label="Filter projects">
-      {['All', 'Websites', 'Apps', '3D & games'].map((type, i) => (
-        <button type="button" aria-pressed={i === 0} data-filter={type}>
-          {type}
+    <h2 data-t="projects.title" set:html={t.featured} />
+    <div class="filters" role="group" aria-label={t.filterLabel} data-t="filters" data-attrs>
+      {filters.map((type, i) => (
+        <button type="button" aria-pressed={i === 0} data-filter={type} data-t={'filter.' + type}>
+          {t.filters[type]}
         </button>
       ))}
     </div>
   </div>
   <div class="grid">
-    {projects.map((p) => (
+    {list.map((p) => (
       <article class="card panel" data-type={p.type}>
         <div class="preview">
           <noscript>
@@ -36,19 +43,21 @@ import Icon from './Icon.astro';
               width="960"
               height="540"
               loading="lazy"
-              alt={`${p.name} preview`}
+              alt={t.preview(p.name)}
             />
           </noscript>
           <img
             data-src={`/projects/${p.id}.webp`}
-            alt={`${p.name} preview`}
+            alt={t.preview(p.name)}
+            data-t={p.id + '.preview'}
+            data-attrs
             width="960"
             height="540"
           />
         </div>
         <div class="copy">
           <h3>{p.name}</h3>
-          <p>{p.summary}</p>
+          <p data-t={p.id + '.teaser'}>{p.summary}</p>
           <ul class="tags">
             {p.stack.slice(0, 3).map((tech) => (
               <li>{tech}</li>
@@ -56,11 +65,12 @@ import Icon from './Icon.astro';
           </ul>
           <button
             class="details"
-            aria-label={`View ${p.name} project`}
+            aria-label={t.viewLabel(p.name)}
+            data-t={p.id + '.view'}
             aria-haspopup="dialog"
             aria-controls={p.id}
           >
-            View project <Icon name="arrow" size={18} />
+            {t.view} <Icon name="arrow" size={18} />
           </button>
           {(p.site || p.repo) && (
             <div class="card-links">
@@ -70,9 +80,10 @@ import Icon from './Icon.astro';
                   class="btn"
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`Live site: ${p.name}`}
+                  aria-label={`${t.live}: ${p.name}`}
+                  data-t={p.id + '.live'}
                 >
-                  Live site <Icon name="launch" size={16} />
+                  {t.live} <Icon name="launch" size={16} />
                 </a>
               )}
               {p.repo && (
@@ -91,31 +102,39 @@ import Icon from './Icon.astro';
         </div>
         <noscript>
           <details>
-            <summary>Architecture</summary>
+            <summary>{t.architecture}</summary>
             <p>{p.architecture}</p>
             <p>{p.detail}</p>
           </details>
         </noscript>
         <dialog id={p.id} aria-labelledby={`title-${p.id}`}>
           <form method="dialog">
-            <button class="round" aria-label="Close project" autofocus>
+            <button
+              class="round"
+              aria-label={t.close}
+              data-t={p.id + '.close'}
+              data-attrs
+              autofocus
+            >
               <Icon name="close" />
             </button>
           </form>
           <div class="dialog-body">
             <h3 id={`title-${p.id}`}>{p.name}</h3>
-            <p>{p.summary}</p>
+            <p data-t={p.id + '.summary'}>{p.summary}</p>
             <img
               loading="lazy"
               data-src={`/projects/${p.id}.webp`}
               width="960"
               height="540"
-              alt={`${p.name} preview`}
+              alt={t.preview(p.name)}
+              data-t={p.id + '.image'}
+              data-attrs
             />
-            <h4>Architecture</h4>
-            <p>{p.architecture}</p>
-            <h4>Implementation</h4>
-            <p>{p.detail}</p>
+            <h4 data-t={p.id + '.h1'}>{t.architecture}</h4>
+            <p data-t={p.id + '.architecture'}>{p.architecture}</p>
+            <h4 data-t={p.id + '.h2'}>{t.implementation}</h4>
+            <p data-t={p.id + '.detail'}>{p.detail}</p>
             <ul class="tags">
               {p.stack.map((tech) => (
                 <li>{tech}</li>
@@ -123,8 +142,14 @@ import Icon from './Icon.astro';
             </ul>
             <div class="actions">
               {p.site && (
-                <a href={p.site} class="btn primary" target="_blank" rel="noopener noreferrer">
-                  Visit site <Icon name="launch" size={17} />
+                <a
+                  href={p.site}
+                  class="btn primary"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-t={p.id + '.visit'}
+                >
+                  {t.visit} <Icon name="launch" size={17} />
                 </a>
               )}
               {p.repo && (
@@ -143,8 +168,8 @@ import Icon from './Icon.astro';
       </article>
     ))}
   </div>
-  <button class="btn more">
-    Show all {projects.length} projects <Icon name="down" size={18} />
+  <button class="btn more" data-t="more">
+    {t.showAll(projects.length)} <Icon name="down" size={18} />
   </button>
 </section>
 <script>

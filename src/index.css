@@ -790,6 +790,54 @@ footer {
 footer a {
   gap: 6px;
 }
+#language {
+  font-size: 0.8rem;
+  font-weight: 680;
+  letter-spacing: 0.02em;
+}
+/* Theme and language changes. Phones cross-fade, because a moving clip can drop frames there. */
+:root[data-switching] *,
+:root[data-switching] *::before,
+:root[data-switching] *::after {
+  transition: none !important;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.45s;
+  animation-timing-function: ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  :root[data-switching]::view-transition-old(root) {
+    animation: none;
+  }
+  :root[data-switching]::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: reveal 0.7s cubic-bezier(0.45, 0, 0.2, 1) both;
+  }
+  :root[data-switching='language']::view-transition-new(root) {
+    animation-name: sweep;
+  }
+}
+@keyframes reveal {
+  from {
+    clip-path: circle(0 at var(--from-x) var(--from-y));
+  }
+  to {
+    clip-path: circle(var(--reach) at var(--from-x) var(--from-y));
+  }
+}
+/* A soft edge crosses the page like the next line being read. */
+@keyframes sweep {
+  from {
+    mask: linear-gradient(100deg, black 40%, transparent 60%) 100% 0 / 300% 100% no-repeat;
+  }
+  to {
+    mask: linear-gradient(100deg, black 40%, transparent 60%) 0 0 / 300% 100% no-repeat;
+  }
+}
 @media (max-width: 1050px) {
   .wrap {
     width: 90%;
@@ -983,6 +1031,9 @@ footer a {
   }
 }
 @media (max-width: 365px) {
+  .switches {
+    gap: 6px;
+  }
   .hero .btn {
     font-size: 0.82rem;
     padding: 10px;

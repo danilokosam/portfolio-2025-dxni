@@ -1,18 +1,22 @@
+import { setupLanguage } from './language';
 import { updateScenes, warmScenes } from './scenes';
+import { transition } from './transition';
 const root = document.documentElement;
 const theme = document.querySelector<HTMLButtonElement>('#theme')!;
 const themeLabel = () =>
   theme.setAttribute(
     'aria-label',
-    root.dataset.theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode',
+    current === 'light' ? theme.dataset.toDark! : theme.dataset.toLight!,
   );
+let current = root.dataset.theme === 'light' ? 'light' : 'dark';
 themeLabel();
 theme.onclick = () => {
-  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  current = current === 'light' ? 'dark' : 'light';
   try {
-    localStorage.setItem('theme', root.dataset.theme);
+    localStorage.setItem('theme', current);
   } catch {}
   themeLabel();
+  transition('theme', theme, () => (root.dataset.theme = current));
 };
 const toggle = document.querySelector<HTMLButtonElement>('#toggle')!;
 const nav = document.querySelector('nav')!;
@@ -173,6 +177,18 @@ reduced.addEventListener('change', () => {
 const form = document.querySelector<HTMLFormElement>('#message')!;
 const output = form.querySelector('output')!;
 const submit = form.querySelector('button')!;
+// Remember which message is shown, so it follows a change of language.
+let notice = '';
+const say = (key: string) => {
+  notice = key;
+  output.value = key ? form.dataset[key]! : '';
+};
+setupLanguage(() => {
+  themeLabel();
+  say(notice);
+  updateScenes(true);
+  schedule();
+});
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
   if (submit.disabled) return;
@@ -180,11 +196,11 @@ form.addEventListener('submit', async (e) => {
   const template = import.meta.env.VITE_TEMPLATE_ID;
   const publicKey = import.meta.env.VITE_PUBLIC_KEY;
   if (!service || !template || !publicKey) {
-    output.value = 'The contact form is unavailable. Please reach out on LinkedIn.';
+    say('unavailable');
     return;
   }
   submit.disabled = true;
-  output.value = 'Sending…';
+  say('sending');
   try {
     const { default: emailjs } = await import('@emailjs/browser');
     await emailjs.sendForm(service, template, form, {
@@ -192,9 +208,9 @@ form.addEventListener('submit', async (e) => {
       limitRate: { id: service, throttle: 10000 },
     });
     form.reset();
-    output.value = 'Thanks! Your message has been sent.';
+    say('sent');
   } catch {
-    output.value = 'Couldn’t send your message. Please try again in a moment.';
+    say('failed');
   } finally {
     submit.disabled = false;
   }

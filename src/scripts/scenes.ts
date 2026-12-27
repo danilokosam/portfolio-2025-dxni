@@ -22,11 +22,24 @@ function ease(t: number, from: number, to: number) {
 const mix = (from: number, to: number, t: number) => from + (to - from) * t;
 const px = (n: number) => n.toFixed(2) + 'px';
 
+function resize(el: HTMLElement, side: 'width' | 'height', value: string) {
+  if (el.style[side] !== value) el.style[side] = value;
+}
+
 // Read layout once, before writing any transforms. Measurements stay in unscaled CSS pixels.
 function measure() {
   const w = document.documentElement.clientWidth,
     h = window.innerHeight;
   const bar = header.offsetHeight;
+  // A running section is out of the flow, so its aperture needs an explicit height. Settle the size
+  // of every section before reading any position, because each one moves the chapters below it.
+  const running = chapters.filter(({ chapter }) => chapter.classList.contains('running'));
+  const moving = running.length > 0 && running[0].landing.offsetTop > 0;
+  for (const { surface } of running) resize(surface, 'width', moving ? px(w) : '');
+  const heights = running.map(({ surface, aperture }) =>
+    Math.max(surface.offsetHeight, parseFloat(getComputedStyle(aperture).minHeight) || 0),
+  );
+  running.forEach(({ aperture }, i) => resize(aperture, 'height', moving ? px(heights[i]) : ''));
   return chapters.map((scene) => {
     const { chapter, landing, content, aperture, surface } = scene;
     const distance = landing.offsetTop;
@@ -48,7 +61,6 @@ function measure() {
       previewHeight,
       panelHeight: panel ? panel.offsetHeight + panel.offsetTop : 0,
       sectionTop: content.querySelector<HTMLElement>('h2')!.offsetTop,
-      // While a scene runs, the section is out of the flow and the aperture keeps its height.
       height: Math.max(surface.offsetHeight, parseFloat(getComputedStyle(aperture).minHeight) || 0),
     };
   });
@@ -98,7 +110,8 @@ function render(layout: Layout, t: number) {
     lens.style.borderRadius = px(radius);
     lens.style.transform = `translate(${px(left)},${px(above)})`;
   };
-  aperture.style.height = px(boxH);
+  resize(aperture, 'height', px(boxH));
+  resize(surface, 'width', px(w));
   if (id === 'computer') {
     const arrive = ease(t, -0.42, 0.12);
     const power = ease(t, 0.11, 0.29);
@@ -186,7 +199,8 @@ function render(layout: Layout, t: number) {
 
 let previous: Layout[] = [];
 let lastScroll = 0;
-export function updateScenes() {
+/** Pass `reflow` after replacing the texts, whose new length moves the sections. */
+export function updateScenes(reflow = false) {
   const layouts = measure();
   // Width changes can move a chapter by several screens. Maintain either the
   // camera progress or the reading position, but let intentional scrolling win.
@@ -201,7 +215,7 @@ export function updateScenes() {
     const elapsed = lastScroll - from.start;
     const animated = from.distance > 0 && elapsed < from.distance * 0.96;
     const motionChanged = Boolean(from.distance) !== Boolean(to.distance);
-    if (from.w !== to.w || motionChanged || (animated && from.distance !== to.distance)) {
+    if (reflow || from.w !== to.w || motionChanged || (animated && from.distance !== to.distance)) {
       const position = animated
         ? clamp(elapsed / from.distance) * to.distance
         : to.distance + clamp((elapsed - from.distance) / from.height) * to.height;

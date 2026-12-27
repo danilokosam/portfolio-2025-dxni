@@ -16,6 +16,9 @@ El formulario utiliza los identificadores públicos de EmailJS de la versión an
 - El componente `src/components/Passage.astro` mantiene cada sección fija durante su entrada. El portátil, el robot y el cohete usan CSS y SVG. `src/scripts/scenes.ts` sincroniza cada ventana con el desplazamiento y la sección real que contiene.
 - La luz del fondo se dibuja en `src/scripts/ambient.ts`, en un único lienzo fijo detrás de toda la página. `tints` define los colores de cada sección y `SPEED` la velocidad.
 - `warmScenes`, en `src/scripts/scenes.ts`, pinta las escenas casi transparentes tras la carga para reducir los tirones del primer desplazamiento.
+- Los textos en inglés y español están en `src/i18n.ts`, y los de cada proyecto en `src/projects.ts` (`es`). `src/components/Home.astro` genera con ellos dos páginas estáticas, `/` y `/es/`.
+- El botón de idioma (`src/scripts/language.ts`) copia de la otra página los elementos marcados con `data-t`, sin recargar ni perder la posición. Cada `data-t` debe ser único; con `data-attrs` solo se copian los atributos.
+- `src/scripts/transition.ts` anima los cambios de tema e idioma con la View Transitions API. Si el navegador no la admite o se pide menos movimiento, el cambio es inmediato.
 
 ## SEO y vista previa al compartir
 

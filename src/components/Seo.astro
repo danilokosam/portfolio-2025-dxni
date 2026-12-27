@@ -1,13 +1,17 @@
 ---
 import { projects } from '../projects';
+import { ui, paths, type Lang } from '../i18n';
 
-const title = 'Daniel | Full-Stack Developer in Madrid';
-const description =
-  'Explore my web apps, browser games and interactive 3D worlds. See how I built each project with Astro, TypeScript, React and Three.js.';
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const { title, description } = t;
 const site = new URL('/', Astro.site).href;
+const url = new URL(paths[lang], site).href;
 const image = new URL('/daniel-portfolio.jpg', site).href;
-const imageAlt =
-  'Daniel’s 3D avatar holding a phone above the words “Hi, I’m Daniel” and “Full-Stack Developer”.';
+const imageAlt = t.shareAlt;
 const person = {
   '@type': 'Person',
   '@id': site + '#daniel',
@@ -15,7 +19,7 @@ const person = {
   alternateName: 'danilokosam',
   url: site,
   image: new URL('/daniel.webp', site).href,
-  jobTitle: 'Full-Stack Developer',
+  jobTitle: t.role,
   homeLocation: { '@type': 'City', name: 'Madrid' },
   worksFor: { '@type': 'Organization', name: 'Infortécnica' },
   sameAs: [
@@ -31,24 +35,24 @@ const structured = {
       '@type': 'WebSite',
       '@id': site + '#website',
       url: site,
-      name: 'Daniel’s Portfolio',
-      inLanguage: 'en',
+      name: t.siteName,
+      inLanguage: lang,
       author: { '@id': person['@id'] },
     },
     {
       '@type': 'ProfilePage',
-      '@id': site + '#profile',
-      url: site,
+      '@id': url + '#profile',
+      url,
       name: title,
       description,
       isPartOf: { '@id': site + '#website' },
       mainEntity: { '@id': person['@id'] },
-      inLanguage: 'en',
+      inLanguage: lang,
       image,
       hasPart: projects.map((p) => ({
         '@type': 'CreativeWork',
         name: p.name,
-        description: p.summary,
+        description: lang === 'es' ? p.es.summary : p.summary,
         author: { '@id': person['@id'] },
         image: new URL('/projects/' + p.id + '.webp', site).href,
         url: p.site,
@@ -59,15 +63,18 @@ const structured = {
 };
 ---
 
-<title>{title}</title>
-<meta name="description" content={description} />
+<title data-t="title">{title}</title>
+<meta name="description" content={description} data-t="description" data-attrs />
 <meta name="author" content="Daniel" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
-<link rel="canonical" href={site} />
+<link rel="canonical" href={url} data-t="canonical" data-attrs />
+<link rel="alternate" hreflang="en" href={site} />
+<link rel="alternate" hreflang="es" href={new URL(paths.es, site).href} />
+<link rel="alternate" hreflang="x-default" href={site} />
 <meta property="og:type" content="website" />
-<meta property="og:locale" content="en_US" />
-<meta property="og:site_name" content="Daniel’s Portfolio" />
-<meta property="og:url" content={site} />
+<meta property="og:locale" content={t.locale} />
+<meta property="og:site_name" content={t.siteName} />
+<meta property="og:url" content={url} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={image} />

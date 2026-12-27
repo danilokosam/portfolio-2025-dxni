@@ -32,7 +32,6 @@ try {
   .intro h1{font-size:92px;margin:0 0 7px;font-weight:760}
   .role{font-size:45px;font-weight:530;letter-spacing:-.036em}
   .waves{opacity:1;height:66%;bottom:3%;mask-image:linear-gradient(to right,#000 0%,transparent 33% 67%,#000 100%)}
-  .water i{opacity:.42}
   .ts b{font-size:18px}
  `,
   });
