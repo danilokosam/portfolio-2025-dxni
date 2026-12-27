@@ -14,6 +14,8 @@ El formulario utiliza los identificadores públicos de EmailJS de la versión an
 - En `src/pages/index.astro` se editan la presentación, experiencia y formación. Los colores de los dos temas se definen en `src/index.css`.
 - En `src/scripts/portrait.ts` se construyen el modelo y su iluminación. Tras modificarlos, ejecuta `npm run portrait` para regenerar `public/daniel.webp` con Chromium.
 - El componente `src/components/Passage.astro` mantiene cada sección fija durante su entrada. El portátil, el robot y el cohete usan CSS y SVG. `src/scripts/scenes.ts` sincroniza cada ventana con el desplazamiento y la sección real que contiene.
+- La luz del fondo se dibuja en `src/scripts/ambient.ts`, en un único lienzo fijo detrás de toda la página. `tints` define los colores de cada sección y `SPEED` la velocidad.
+- `warmScenes`, en `src/scripts/scenes.ts`, pinta las escenas casi transparentes tras la carga para reducir los tirones del primer desplazamiento.
 
 ## SEO y vista previa al compartir
 

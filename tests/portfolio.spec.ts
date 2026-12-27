@@ -126,3 +126,93 @@ test('scrolling opens the three full-screen scenes and rewinds them', async ({ p
     page.viewportSize()!.width,
   );
 });
+
+test('the mobile menu fills the screen, holds focus and closes', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  await page.goto('/');
+  const nav = page.locator('nav');
+  const toggle = page.locator('#toggle');
+  await expect(nav).toBeHidden();
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+    [640, 320],
+    [768, 1024],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => scrollTo({ top: 300, behavior: 'instant' }));
+    await toggle.click();
+    await expect(nav).toBeVisible();
+    expect(await nav.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+    const last = (await nav.locator('a').last().boundingBox())!;
+    expect(last.y + last.height).toBeLessThanOrEqual(height);
+    await expect(page.locator('main')).toHaveAttribute('inert');
+    await expect(nav.locator('[aria-current]')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(nav).toBeHidden();
+    await expect(toggle).toBeFocused();
+    await expect(page.locator('main')).not.toHaveAttribute('inert');
+  }
+  await toggle.click();
+  await nav.getByText('About').click();
+  await expect(nav).toBeHidden();
+  await expect(page).toHaveURL(/#about$/);
+});
+
+test('ambient light covers the page and rests with reduced motion', async ({ page }, info) => {
+  await page.goto('/');
+  await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }));
+  const ambient = page.locator('.ambient');
+  await expect(ambient).toBeVisible();
+  expect(await ambient.boundingBox()).toEqual({ x: 0, y: 0, ...page.viewportSize()! });
+  await expect(ambient).toHaveCSS('pointer-events', 'none');
+  await page.waitForTimeout(500);
+  const before = await page.screenshot();
+  await page.waitForTimeout(1500);
+  expect(before.equals(await page.screenshot())).toBe(info.project.name === 'mobile');
+});
+
+test('opening the menu does not move or scroll the page', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile');
+  await page.goto('/');
+  await page.evaluate(() => scrollTo({ top: 200, behavior: 'instant' }));
+  await page.locator('#toggle').click();
+  // Hiding the overflow removes classic scrollbars and resizes the page.
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'visible');
+  await page.mouse.move(200, 500);
+  await page.mouse.wheel(0, 600);
+  await page.keyboard.press('PageDown');
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => scrollY)).toBe(200);
+  await page.keyboard.press('Escape');
+  // The same holds for an open project, over its backdrop too.
+  await page.locator('.details').first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  const top = await page.evaluate(() => scrollY);
+  await page.mouse.move(5, 20);
+  await page.mouse.wheel(0, 3000);
+  await page.mouse.wheel(0, 3000);
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => scrollY)).toBe(top);
+  await expect(page.locator('html')).toHaveCSS('overflow-y', 'visible');
+});
+
+test('preparing the scenes leaves no trace on the page', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto('/');
+  // Interrupt the warm-up halfway, as an impatient visitor would.
+  await page.waitForTimeout(250);
+  await page.evaluate(() => scrollTo({ top: 200, behavior: 'instant' }));
+  await page.waitForTimeout(300);
+  const styles = () =>
+    page
+      .locator('.chapter > .pin')
+      .evaluateAll((pins) => pins.map((pin) => (pin as HTMLElement).style.cssText));
+  expect(await styles()).toEqual(['', '', '']);
+  await page.reload();
+  await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(styles).toEqual(['', '', '']);
+  expect(errors).toEqual([]);
+});

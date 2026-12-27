@@ -39,6 +39,7 @@ const skills = [
     </script>
   </head>
   <body>
+    <canvas class="ambient" aria-hidden="true" hidden></canvas>
     <header>
       <div class="wrap bar">
         <a class="brand" href="#home">
@@ -47,7 +48,11 @@ const skills = [
         </a>
         <nav id="nav" aria-label="Main">
           {nav.map((label, i) => (
-            <a href={'#' + label.toLowerCase()} aria-current={i === 0 ? 'location' : undefined}>
+            <a
+              href={'#' + label.toLowerCase()}
+              aria-current={i === 0 ? 'location' : undefined}
+              style={`--i:${i}`}
+            >
               {label}
             </a>
           ))}
@@ -238,6 +243,7 @@ const skills = [
     </footer>
     <script>
       import '../scripts/site';
+      import '../scripts/ambient';
     </script>
   </body>
 </html>

@@ -1,4 +1,4 @@
-import { updateScenes } from './scenes';
+import { updateScenes, warmScenes } from './scenes';
 const root = document.documentElement;
 const theme = document.querySelector<HTMLButtonElement>('#theme')!;
 const themeLabel = () =>
@@ -16,19 +16,45 @@ theme.onclick = () => {
 };
 const toggle = document.querySelector<HTMLButtonElement>('#toggle')!;
 const nav = document.querySelector('nav')!;
+const behind = document.querySelectorAll<HTMLElement>('main, body > footer');
 function menu(open: boolean) {
   nav.classList.toggle('open', open);
   toggle.setAttribute('aria-expanded', String(open));
+  // The open menu covers the page, so keep the keyboard out of what is behind it.
+  for (const el of behind) el.inert = open;
+  if (open) nav.querySelector<HTMLElement>('[aria-current]')?.focus({ preventScroll: true });
 }
 toggle.onclick = () => menu(!nav.classList.contains('open'));
 document.addEventListener('click', (e) => {
-  if (!toggle.contains(e.target as Node)) menu(false);
+  if ((e.target as Element).closest('nav a, .brand')) menu(false);
 });
+matchMedia('(max-width: 780px)').addEventListener('change', () => menu(false));
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && nav.classList.contains('open')) {
     menu(false);
     toggle.focus();
   }
+});
+// Hold the page still under the open menu or project without hiding its scrollbar: that would change the
+// viewport width, or bring back a phone's address bar, and shift the content.
+const header = document.querySelector('header')!;
+const hold = (e: Event) => {
+  const layer =
+    document.querySelector('dialog[open]') ?? (nav.classList.contains('open') ? nav : null);
+  if (!layer) return;
+  // Events on the dialog itself come from its backdrop, which scrolls the page.
+  const inside = layer.contains(e.target as Node) && (layer === nav || e.target !== layer);
+  const scrollable = inside && layer.scrollHeight > layer.clientHeight;
+  if (!scrollable && e.cancelable) e.preventDefault();
+};
+for (const el of [header, ...document.querySelectorAll('dialog')]) {
+  el.addEventListener('wheel', hold, { passive: false });
+  el.addEventListener('touchmove', hold, { passive: false });
+}
+document.addEventListener('keydown', (e) => {
+  const button = (e.target as Element).closest('button');
+  if (e.key === ' ' && button) return;
+  if ([' ', 'PageDown', 'PageUp', 'Home', 'End', 'ArrowDown', 'ArrowUp'].includes(e.key)) hold(e);
 });
 const links = Array.from(nav.querySelectorAll('a'));
 const sections = links.map((a) => document.querySelector<HTMLElement>(a.hash)!);
@@ -47,7 +73,7 @@ function refresh() {
     if (i === active) link.setAttribute('aria-current', 'location');
     else link.removeAttribute('aria-current');
   });
-  document.querySelector('header')!.classList.toggle('scrolled', scrollY > 20);
+  header.classList.toggle('scrolled', scrollY > 20);
 }
 function schedule() {
   if (!pending) {
@@ -66,6 +92,8 @@ if (location.hash) {
   if (document.readyState === 'complete') requestAnimationFrame(enable);
   else addEventListener('load', () => requestAnimationFrame(enable), { once: true });
 } else root.classList.add('smooth');
+if (document.readyState === 'complete') warmScenes();
+else addEventListener('load', warmScenes, { once: true });
 
 // The initial WebP is the same scene at rest. Only download WebGL code on interaction.
 const portrait = document.querySelector<HTMLElement>('#portrait')!;

@@ -226,45 +226,31 @@ nav a[aria-current]::after {
 #home {
   position: relative;
   isolation: isolate;
-  background:
-    radial-gradient(ellipse 66% 82% at 78% 45%, var(--glow), transparent),
-    radial-gradient(ellipse 42% 60% at 2% 54%, var(--glass), transparent);
   overflow: clip;
   scroll-margin-top: 0;
 }
-.water {
+/* Fades out so the hero has no visible edge against the first scene. */
+#home::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 66% 82% at 78% 45%, var(--glow), transparent),
+    radial-gradient(ellipse 42% 60% at 2% 54%, var(--glass), transparent);
+  mask-image: linear-gradient(black 60%, transparent);
+}
+.ambient {
   position: fixed;
   inset: 0;
+  /* The large viewport height ignores mobile toolbars sliding in and out. */
+  height: 100lvh;
   pointer-events: none;
-  z-index: -1;
 }
-.water i {
-  position: absolute;
-  aspect-ratio: 1;
-  border-radius: 49% 51% 47% 53%;
-  background:
-    radial-gradient(ellipse at 30% 23%, #dcf7ff 1%, #9bd8ff8a 7%, transparent 23%),
-    radial-gradient(ellipse at 69% 86%, #5edaff70, transparent 52%), #3ca2ff0f;
-  box-shadow:
-    inset 1px 1px 2px #a0dfff77,
-    inset -1px -1px 2px #8ce2ff4a,
-    0 3px 6px var(--shadow);
-  opacity: 0.38;
-  animation: condense 10s ease-in-out infinite;
-}
-@keyframes condense {
-  0%,
-  100% {
-    opacity: 0;
-    transform: scale(0.6);
-  }
-  45% {
-    opacity: 0.54;
-  }
-  85% {
-    opacity: 0.24;
-    transform: translateY(14px) scale(1.05);
-  }
+main,
+body > footer {
+  position: relative;
+  z-index: 1;
 }
 .waves {
   position: absolute;
@@ -677,11 +663,9 @@ dialog {
   display: flex;
   margin: 38px auto 0;
 }
-html:has(dialog[open]) {
-  overflow: hidden;
-}
 dialog {
   background: var(--solid);
+  overscroll-behavior: contain;
   padding: 0;
   width: min(660px, 94%);
   max-height: 88dvh;
@@ -824,29 +808,57 @@ footer a {
   #toggle {
     display: grid;
   }
+  /* Full-screen menu. It sits behind the bar and opens like a drop from the toggle. */
   nav {
-    display: none;
+    --drop: calc(100% - 5% - 20px) calc(var(--bar-height) / 2);
     position: absolute;
-    inset: calc(var(--bar-height) + 5px) 5% auto;
-    max-height: calc(100dvh - var(--bar-height) - 16px);
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 100dvh;
     overflow: auto;
+    overscroll-behavior: contain;
     flex-direction: column;
-    gap: 0;
-    align-items: stretch;
-    background: var(--solid);
-    border-radius: 18px;
-    border: 1px solid var(--line);
-    box-shadow: 0 14px 35px var(--shadow);
-    padding: 12px 22px;
+    justify-content: safe center;
+    gap: clamp(0px, 1.6vh, 16px);
+    padding: calc(var(--bar-height) + 8px) 5% 24px;
+    background:
+      radial-gradient(ellipse 90% 55% at 85% 12%, var(--glow), transparent),
+      radial-gradient(ellipse 90% 50% at 5% 95%, var(--glow), transparent), var(--bg);
+    visibility: hidden;
+    clip-path: circle(0 at var(--drop));
+    transition:
+      clip-path 0.42s cubic-bezier(0.5, 0, 0.4, 1),
+      visibility 0s 0.42s;
   }
   nav.open {
-    display: flex;
-  }
-  nav a[aria-current]::after {
-    display: none;
+    visibility: visible;
+    clip-path: circle(150vmax at var(--drop));
+    transition:
+      clip-path 0.75s cubic-bezier(0.4, 0, 0.3, 1),
+      visibility 0s;
   }
   nav a {
-    padding: 12px;
+    padding: clamp(6px, 1.4vh, 14px) 24px;
+    font-size: clamp(1.45rem, min(10vw, 6.4vh), 3rem);
+    font-weight: 660;
+    line-height: 1.2;
+    letter-spacing: -0.045em;
+    color: var(--text);
+    opacity: 0;
+    translate: 0 22px;
+  }
+  nav.open a {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      color 0.22s,
+      opacity 0.45s calc(0.16s + var(--i) * 0.06s),
+      translate 0.6s calc(0.16s + var(--i) * 0.06s) cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  nav a[aria-current]::after {
+    bottom: 2px;
+    left: 24px;
+    width: calc(100% - 48px);
   }
   .hero {
     grid-template-columns: 1fr;
@@ -935,7 +947,8 @@ footer a {
     font-size: 1rem;
   }
   .art {
-    width: min(93%, 340px);
+    /* Leaves the scroll hint inside the first screen on tall phones. */
+    width: clamp(250px, 100svh - 545px, min(93%, 340px));
   }
   .intro .actions {
     width: 100%;
@@ -987,7 +1000,7 @@ footer a {
     height: 36px;
   }
   nav a {
-    padding: 9px 0;
+    padding-block: 9px;
   }
   .section-top {
     gap: 12px;

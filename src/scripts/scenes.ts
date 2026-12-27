@@ -3,6 +3,7 @@ const chapters = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]
   landing: chapter.querySelector<HTMLElement>('.landing')!,
   pin: chapter.querySelector<HTMLElement>('.pin')!,
   stage: chapter.querySelector<HTMLElement>('.stage')!,
+  laser: chapter.querySelector<HTMLElement>('.laser'),
   aperture: chapter.querySelector<HTMLElement>('.aperture')!,
   surface: chapter.querySelector<HTMLElement>('.surface')!,
   content: chapter.querySelector<HTMLElement>('.section')!,
@@ -63,7 +64,7 @@ function render(layout: Layout, t: number) {
     previewHeight,
     panelHeight,
   } = layout;
-  const { chapter, stage, pin, art, surface, aperture } = scene;
+  const { chapter, stage, laser, art, surface, aperture } = scene;
   const id = chapter.dataset.scene;
   const end = t >= 0.96;
   chapter.classList.toggle('running', !end);
@@ -79,7 +80,9 @@ function render(layout: Layout, t: number) {
     scale = 1,
     opacity = 1,
     top = 0;
-  const set = (name: string, value: number) => pin.style.setProperty('--' + name, String(value));
+  // Inherited variables restyle every descendant. Keep them on the artwork, away from the content.
+  const set = (name: string, value: number, target: HTMLElement | null = stage) =>
+    target?.style.setProperty('--' + name, String(value));
   const clip = (width: number, height: number, radius: number) => {
     const edges = [y - height / 2, w - x - width / 2, boxH - y - height / 2, x - width / 2]
       .map(px)
@@ -125,18 +128,19 @@ function render(layout: Layout, t: number) {
     y = bar + room * 0.465;
     art.style.transform = `translate(${px(x)},${px(y + room * (1 - enter) * 0.36)}) scale(${size}) translate(-420px,-265px)`;
     const sweep = Math.max(y, h - y) * wipe;
-    pin.style.setProperty('--eye-line', px(y));
+    laser?.style.setProperty('--eye-line', px(y));
     set('aim', aim);
-    set('beam', fire);
-    set('flash', ease(t, 0.33, 0.41) * (1 - ease(t, 0.81, 0.94)));
-    set('sweep', sweep);
+    set('beam', fire, laser);
+    set('flash', ease(t, 0.33, 0.41) * (1 - ease(t, 0.81, 0.94)), laser);
+    set('sweep', sweep, laser);
     clip(w, 2 * sweep, 0);
     opacity = wipe === 0 ? 0 : 1;
   } else {
     const enter = ease(t, -0.45, 0.32);
-    pin.style.setProperty('--burn-state', t > -0.35 && t < 0.7 ? 'running' : 'paused');
+    stage.style.setProperty('--burn-state', t > -0.35 && t < 0.7 ? 'running' : 'paused');
     const tilt = ease(t, 0.14, 0.56);
-    const zoom = ease(t, 0.38, 0.96);
+    // Fill the screen before the ship finishes fading, or its corners show through.
+    const zoom = ease(t, 0.38, 0.89);
     // The ship's local origin is the centre of its 96-unit window.
     const base = Math.min(room / 925, w / 550);
     const radius = mix(96 * base, Math.hypot(w, h) / 2 + 2, zoom ** 2);
@@ -163,7 +167,7 @@ function render(layout: Layout, t: number) {
   aperture.style.opacity = String(opacity);
   // Fade the hardware first so its dark glass never shows through the light theme.
   stage.style.opacity = String(1 - ease(t, 0.84, 0.91));
-  set('fill', 1 - ease(t, 0.91, 0.96));
+  set('fill', 1 - ease(t, 0.91, 0.96), aperture);
 }
 
 let previous: Layout[] = [];
@@ -202,6 +206,44 @@ export function updateScenes() {
     if (scene.last === key) continue;
     scene.last = key;
     render(layout, t);
+  }
+}
+
+// Browsers compile the GPU programs for clips, glows and gradients the first time they are painted,
+// which stalled the first scroll through each scene. Paint a few poses in advance, practically
+// transparent, while the visitor is still on the hero.
+const poses: Record<string, number[]> = {
+  computer: [-0.2, 0.14, 0.18, 0.2, 0.24, 0.28, 0.36, 0.7, 0.88],
+  robot: [-0.2, 0.3, 0.45, 0.65, 0.88],
+  rocket: [-0.1, 0.36, 0.42, 0.5, 0.75, 0.9, 0.94],
+};
+export async function warmScenes() {
+  if (scrollY > 0 || !chapters[0].landing.offsetTop) return;
+  let cancelled = false;
+  const cancel = () => (cancelled = true);
+  const events = ['scroll', 'resize', 'keydown', 'pointerdown', 'wheel', 'touchstart'];
+  for (const { pin, chapter, stage } of chapters) {
+    const restore = () => {
+      pin.style.cssText = '';
+      previous.forEach((layout) => (layout.scene.last = ''));
+      updateScenes();
+    };
+    const stop = () => {
+      cancel();
+      restore();
+    };
+    events.forEach((name) => addEventListener(name, stop, { once: true, passive: true }));
+    for (const t of poses[chapter.dataset.scene!]) {
+      await new Promise((resolve) => setTimeout(resolve, 40));
+      if (cancelled) break;
+      const layout = measure().find(({ scene }) => scene.stage === stage)!;
+      pin.style.cssText = `transform:translateY(${-layout.start}px);opacity:.004;pointer-events:none`;
+      render(layout, t);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
+    events.forEach((name) => removeEventListener(name, stop));
+    if (cancelled) return;
+    restore();
   }
 }
 

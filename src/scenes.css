@@ -1,3 +1,9 @@
+/* Read only by .aperture::before, so changing it does not restyle the section inside. */
+@property --fill {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
 .chapter {
   position: relative;
   overflow-anchor: none;
@@ -73,7 +79,8 @@
     position: absolute;
     inset: 0;
     background: radial-gradient(ellipse 75% 65% at 15% 28%, var(--glow), transparent), var(--bg);
-    opacity: var(--fill, 1);
+    --fill: inherit;
+    opacity: var(--fill);
   }
 
   .aperture {
